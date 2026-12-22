@@ -103,9 +103,8 @@ public class JsonBuildHelper extends BaseHelper {
         }
         if (Objects.nonNull(responseBodyAdvice)
                 && Objects.isNull(DocUtil.getMethodTagByName(method, IGNORE_RESPONSE_BODY_ADVICE))) {
-            if (!returnTypeGenericCanonicalName.startsWith(responseBodyAdvice)) {
-                returnTypeGenericCanonicalName = responseBodyAdvice + "<" + returnTypeGenericCanonicalName + ">";
-            }
+            returnTypeGenericCanonicalName = DocClassUtil.applyResponseBodyAdvice(
+                    returnTypeCanonicalName, returnTypeGenericCanonicalName, responseBodyAdvice);
         }
         ApiReturn apiReturn = DocClassUtil.processReturnType(returnTypeGenericCanonicalName);
         String typeName = apiReturn.getSimpleName();

@@ -203,6 +203,8 @@
 }
 ```
 
+如果方法返回值的最外层类型已经是 `responseBodyAdvice.className` 指定的类（如 `ApiResponse<User>`），响应字段和 JSON 示例不会重复包装。
+
 ## 6. 运行命令
 
 ### Maven

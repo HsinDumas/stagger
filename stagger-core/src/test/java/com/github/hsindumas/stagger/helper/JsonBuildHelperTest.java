@@ -2,11 +2,21 @@ package com.github.hsindumas.stagger.helper;
 
 import com.github.hsindumas.stagger.builder.ProjectDocConfigBuilder;
 import com.github.hsindumas.stagger.model.ApiConfig;
+import com.github.hsindumas.stagger.model.ApiParam;
+import com.github.hsindumas.stagger.model.BodyAdvice;
+import com.github.hsindumas.stagger.model.DocJavaMethod;
+import com.github.hsindumas.stagger.model.SourceCodePath;
+import com.github.hsindumas.stagger.template.SpringBootDocBuildTemplate;
 import com.github.hsindumas.stagger.utils.DocUtil;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author muyuanjin
@@ -14,6 +24,34 @@ import org.junit.jupiter.api.Test;
  * @date 2024/5/16 下午7:15
  */
 class JsonBuildHelperTest {
+
+    @Test
+    void shouldApplyResponseAdviceExactlyOnce(@TempDir Path root) throws IOException {
+        Path api = Files.createDirectories(root.resolve("api"));
+        Files.writeString(api.resolve("Response.java"), "package api; public class Response<T> { public T data; }");
+        Files.writeString(
+                api.resolve("ResponseItem.java"), "package api; public class ResponseItem { public String id; }");
+        Files.writeString(
+                root.resolve("Controller.java"),
+                "import api.Response; import api.ResponseItem;\n"
+                    + "public interface Controller { Response<ResponseItem> wrapped(); api.ResponseItem plain(); }");
+        ApiConfig config = new ApiConfig();
+        config.setSourceCodePaths(SourceCodePath.builder().setPath(root.toString()));
+        ProjectDocConfigBuilder builder = new ProjectDocConfigBuilder(config, null);
+        config.setResponseBodyAdvice(BodyAdvice.builder().setClassName("api.Response"));
+        List<?> methods = DocUtil.getClassMethods(builder.getClassByName("Controller"));
+        Assertions.assertEquals(2, methods.size());
+        for (Object method : methods) {
+            DocJavaMethod doc = DocJavaMethod.builder().setJavaMethod(method);
+            List<ApiParam> params = new SpringBootDocBuildTemplate().buildReturnApiParams(doc, builder);
+            Assertions.assertEquals(
+                    List.of("data", "id"),
+                    params.stream().map(ApiParam::getSourceField).toList());
+            String json = JsonBuildHelper.buildReturnJson(doc, builder);
+            Assertions.assertEquals(1, json.split("\"data\"", -1).length - 1, json);
+            Assertions.assertTrue(json.contains("\"id\""), json);
+        }
+    }
 
     /**
      * com.github.hsindumas.stagger.helper.JsonBuildHelper#buildJson issue:NPE in

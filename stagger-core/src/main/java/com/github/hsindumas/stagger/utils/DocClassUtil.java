@@ -395,6 +395,17 @@ public class DocClassUtil {
     }
 
     /**
+     * The generic signature may use an imported short name even when the raw type is fully qualified.
+     */
+    public static String applyResponseBodyAdvice(String canonicalName, String genericName, String wrapper) {
+        if (!wrapper.equals(canonicalName)) {
+            return wrapper + "<" + genericName + ">";
+        }
+        int arguments = genericName.indexOf('<');
+        return arguments < 0 ? wrapper : wrapper + genericName.substring(arguments);
+    }
+
+    /**
      * process return type
      * @param fullyName fully name
      * @return ApiReturn

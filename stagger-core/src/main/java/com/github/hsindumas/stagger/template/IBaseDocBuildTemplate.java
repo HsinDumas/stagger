@@ -97,9 +97,8 @@ public interface IBaseDocBuildTemplate {
         if (responseBodyAdviceEnabled) {
             String responseBodyAdvice =
                     projectBuilder.getApiConfig().getResponseBodyAdvice().getClassName();
-            if (!returnTypeGenericCanonicalName.startsWith(responseBodyAdvice)) {
-                returnTypeGenericCanonicalName = responseBodyAdvice + "<" + returnTypeGenericCanonicalName + ">";
-            }
+            returnTypeGenericCanonicalName = DocClassUtil.applyResponseBodyAdvice(
+                    returnTypeCanonicalName, returnTypeGenericCanonicalName, responseBodyAdvice);
         }
         Map<String, ?> actualTypesMap = docJavaMethod.getActualTypesMap();
         ApiReturn apiReturn = DocClassUtil.processReturnType(returnTypeGenericCanonicalName);

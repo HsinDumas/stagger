@@ -203,6 +203,8 @@ Only commonly used fields are listed first. Additional fields are grouped afterw
 }
 ```
 
+If the outer return type already matches `responseBodyAdvice.className` (e.g. `ApiResponse<User>`), response fields and JSON examples keep a single wrapper.
+
 ## 6. Build Commands
 
 ### Maven
